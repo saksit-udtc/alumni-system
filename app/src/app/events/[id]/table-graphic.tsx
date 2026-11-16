@@ -72,7 +72,7 @@ export default function TableGraphic({
         cx={center}
         cy={center}
         r={tableRadius}
-        fill={isLocked ? "#a8a29e" : isBooked ? "#ef4444" : "#22c55e"}
+        fill={isLocked ? "#facc15" : isBooked ? "#ef4444" : "#22c55e"}
         stroke={zoneStroke}
         strokeWidth={18}
         className={disableBooking || canBook ? "cursor-pointer" : ""}
@@ -87,7 +87,7 @@ export default function TableGraphic({
         dominantBaseline="central"
         fontSize="44"
         fontWeight="700"
-        fill="white"
+        fill={isLocked ? "#422006" : "white"}
         className={disableBooking || canBook ? "cursor-pointer" : "pointer-events-none"}
         onClick={goToFullTable}
       >

@@ -85,7 +85,7 @@ function Legend({ hasLocked = false }: { hasLocked?: boolean }) {
       </span>
       {hasLocked && (
         <span className="flex items-center gap-1.5">
-          <span className="inline-block w-3 h-3 rounded-full" style={{ background: "#a8a29e", border: "1.5px solid #78716c" }} />
+          <span className="inline-block w-3 h-3 rounded-full" style={{ background: "#facc15", border: "1.5px solid #ca8a04" }} />
           โต๊ะไม่เปิดจอง
         </span>
       )}
