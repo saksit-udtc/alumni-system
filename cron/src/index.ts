@@ -23,7 +23,8 @@ async function releaseExpiredReservations(): Promise<void> {
   const now = new Date();
   const expired = await prisma.reservation.findMany({
     where: {
-      paymentStatus: { in: ["pending", "awaiting_verify"] },
+      // awaiting_verify (แนบสลิปแล้ว) ไม่หมดเวลาเอง — ตรงกับ app/src/lib/releaseExpired.ts
+      paymentStatus: "pending",
       reservedUntil: { lt: now },
     },
     select: { id: true, bookingCode: true },

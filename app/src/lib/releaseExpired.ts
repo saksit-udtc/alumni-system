@@ -5,7 +5,10 @@ import { releaseExpiredPosSales } from "./posSalePending";
 /**
  * ปล่อย "ร่างที่หมดเวลา" ทั้งโต๊ะและของที่ระลึก — จุดเดียวที่ทำงานนี้ (นโยบายเวลาอยู่ที่ lib/holdPolicy.ts)
  *
- *  - การจอง (pending/awaiting_verify ที่ reservedUntil < now) → releaseReservation(..., "expired")
+ *  - การจอง (เฉพาะ pending = ยังไม่แนบสลิป ที่ reservedUntil < now) → releaseReservation(..., "expired")
+ *    ตั้งแต่ 30 พ.ย. 2569 การจองที่แนบสลิปแล้ว (awaiting_verify) ไม่หมดเวลาเอง เหมือนออเดอร์ของที่ระลึก
+ *    เพราะลูกค้าจ่ายแล้ว — เคยมีลูกค้าเสียโต๊ะ 3/4 เพราะแอดมินไม่ได้อนุมัติภายใน 48 ชม.
+ *    สลิปปลอม/ไม่ถูกต้องให้แอดมินกด "ปฏิเสธ" เอง
  *    คืนที่นั่งโต๊ะ + คืนสต็อกของที่ระลึกในแพ็กเกจ
  *  - ออเดอร์ของที่ระลึกที่ยังไม่แนบสลิป (pending ที่ reservedUntil < now) → expired + คืนสต็อก
  *    (ออเดอร์ที่แนบสลิปแล้วไม่หมดเวลาเอง: reservedUntil = null)
@@ -19,7 +22,7 @@ export async function releaseExpiredHolds(): Promise<{ reservations: number; mer
   let merchOrders = 0;
 
   const expiredReservations = await prisma.reservation.findMany({
-    where: { paymentStatus: { in: ["pending", "awaiting_verify"] }, reservedUntil: { lt: now } },
+    where: { paymentStatus: "pending", reservedUntil: { lt: now } },
     select: { id: true, bookingCode: true },
   });
   for (const r of expiredReservations) {
