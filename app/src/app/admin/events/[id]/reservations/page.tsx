@@ -39,6 +39,19 @@ export default function AdminReservationsPage() {
     }
   }
 
+  async function restore(r: any) {
+    if (!window.confirm(`กู้คืนการจอง ${r.bookingCode} (โต๊ะ ${r.tableNumber})?\nระบบจะเช็กว่าโต๊ะยังว่าง แล้วเปลี่ยนสถานะเป็น "รอตรวจสอบ" ให้กดอนุมัติต่อ`)) return;
+    setBusyId(r.id);
+    try {
+      const res = await fetch(`/api/admin/reservations/${r.id}/restore`, { method: "POST" });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) window.alert(d.error || "กู้คืนการจองไม่สำเร็จ");
+      load();
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function toggleSouvenir(reservationId: string) {
     setBusyId(reservationId);
     try {
@@ -144,6 +157,16 @@ export default function AdminReservationsPage() {
                         className="text-xs px-2.5 py-1.5 rounded-md bg-amber-100 text-amber-700 hover:bg-amber-200 transition-colors font-medium"
                       >
                         ยกเลิกยืนยัน
+                      </button>
+                    )}
+                    {r.paymentStatus === "expired" && r.latestSlipEasyslipStatus === "MATCH" && (
+                      <button
+                        onClick={() => restore(r)}
+                        disabled={busyId === r.id}
+                        title="ลูกค้าโอนเงินแล้ว (สลิปตรงกับธนาคาร) แต่ร่างหมดเวลา — กู้คืนถ้าโต๊ะยังว่าง"
+                        className="whitespace-nowrap text-xs px-2.5 py-1.5 rounded-md bg-sky-100 text-sky-700 hover:bg-sky-200 transition-colors font-medium disabled:opacity-50"
+                      >
+                        กู้คืนการจอง
                       </button>
                     )}
                   </div>

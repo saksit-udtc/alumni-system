@@ -35,6 +35,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
         souvenirGiven: r.souvenirGiven,
         createdAt: r.createdAt,
         latestSlipUrl: slipUrl,
+        latestSlipEasyslipStatus: latestSlip?.easyslipStatus || null,
         latestSlipNote: latestSlip?.note || null,
       };
     })
