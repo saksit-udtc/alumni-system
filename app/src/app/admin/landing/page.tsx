@@ -649,7 +649,7 @@ export default function AdminLandingPage() {
             <>
               <input className={inputCls} placeholder="เวลา เช่น 17:00" value={item.time} onChange={(e) => update({ time: e.target.value })} />
               <input className={inputCls} placeholder="หัวข้อ" value={item.title} onChange={(e) => update({ title: e.target.value })} />
-              <input className={inputCls} placeholder="รายละเอียด" value={item.description} onChange={(e) => update({ description: e.target.value })} />
+              <textarea className={`${inputCls} resize-y`} rows={4} placeholder="รายละเอียด (กด Enter เพื่อขึ้นบรรทัดใหม่ได้ ลากมุมขวาล่างเพื่อขยายช่อง)" value={item.description} onChange={(e) => update({ description: e.target.value })} />
             </>
           )}
         />

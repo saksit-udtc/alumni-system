@@ -590,13 +590,13 @@ export default function LandingView({ variant }: { variant: "home" | "full" }) {
             {content.timeline.map((item, i) => item.time.trim() === "" ? (
               <div className="tl-group" key={i}>
                 <h3>{item.title}</h3>
-                {item.description && <p>{item.description}</p>}
+                {item.description && <p style={{ whiteSpace: "pre-line" }}>{item.description}</p>}
               </div>
             ) : (
               <div className="tl-item" key={i}>
                 <div className="tl-dot" />
                 <div className="tl-time">{item.time}</div>
-                <div className="tl-body"><h4>{item.title}</h4><p>{item.description}</p></div>
+                <div className="tl-body"><h4>{item.title}</h4><p style={{ whiteSpace: "pre-line" }}>{item.description}</p></div>
               </div>
             ))}
           </div>
