@@ -52,6 +52,30 @@ export default function AdminReservationsPage() {
     }
   }
 
+  async function moveTable(r: any) {
+    const input = window.prompt(`ย้ายการจอง ${r.bookingCode} จากโต๊ะ ${r.tableNumber} ไปโต๊ะเลขที่:`);
+    if (input === null || input.trim() === "") return;
+    const n = Number(input);
+    if (!Number.isInteger(n) || n <= 0) {
+      window.alert("กรุณาใส่เลขโต๊ะเป็นตัวเลข");
+      return;
+    }
+    if (!window.confirm(`ยืนยันย้าย ${r.bookingCode} จากโต๊ะ ${r.tableNumber} ไปโต๊ะ ${n}?`)) return;
+    setBusyId(r.id);
+    try {
+      const res = await fetch(`/api/admin/reservations/${r.id}/move`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tableNumber: n }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) window.alert(d.error || "ย้ายโต๊ะไม่สำเร็จ");
+      load();
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function toggleSouvenir(reservationId: string) {
     setBusyId(reservationId);
     try {
@@ -157,6 +181,15 @@ export default function AdminReservationsPage() {
                         className="text-xs px-2.5 py-1.5 rounded-md bg-amber-100 text-amber-700 hover:bg-amber-200 transition-colors font-medium"
                       >
                         ยกเลิกยืนยัน
+                      </button>
+                    )}
+                    {["pending", "awaiting_verify", "confirmed"].includes(r.paymentStatus) && (
+                      <button
+                        onClick={() => moveTable(r)}
+                        disabled={busyId === r.id}
+                        className="whitespace-nowrap text-xs px-2.5 py-1.5 rounded-md bg-violet-100 text-violet-700 hover:bg-violet-200 transition-colors font-medium disabled:opacity-50"
+                      >
+                        ย้ายโต๊ะ
                       </button>
                     )}
                     {r.paymentStatus === "expired" && r.latestSlipEasyslipStatus === "MATCH" && (
