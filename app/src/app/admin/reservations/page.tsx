@@ -67,6 +67,11 @@ function EasySlipBadge({ status, message }: { status: string | null; message: st
 export default function AdminAllReservationsPage() {
   const [reservations, setReservations] = useState<any[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
+  // ปุ่ม "ย้ายโต๊ะ" เห็นเฉพาะ SUPER_ADMIN (API ตรวจซ้ำฝั่งเซิร์ฟเวอร์)
+  const [role, setRole] = useState<string | null>(null);
+  useEffect(() => {
+    fetch("/api/admin/me").then((r) => (r.ok ? r.json() : null)).then((d) => setRole(d?.role ?? null)).catch(() => {});
+  }, []);
   const [q, setQ] = useState("");
   const filters = useListFilters();
 
@@ -302,7 +307,7 @@ export default function AdminAllReservationsPage() {
                           ยกเลิกยืนยัน
                         </button>
                       )}
-                    {["pending", "awaiting_verify", "confirmed"].includes(r.paymentStatus) && (
+                    {role === "SUPER_ADMIN" && ["pending", "awaiting_verify", "confirmed"].includes(r.paymentStatus) && (
                       <button
                         onClick={() => moveTable(r)}
                         disabled={busyId === r.id}

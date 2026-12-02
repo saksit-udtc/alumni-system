@@ -24,12 +24,13 @@ type TableRow = {
 
 /**
  * ย้ายการจองไปโต๊ะอื่นในงานเดียวกัน (แอดมินระบุเลขโต๊ะปลายทาง)
+ * เฉพาะ SUPER_ADMIN เท่านั้น
  * ใช้ได้กับสถานะ pending / awaiting_verify / confirmed — รหัสจอง, QR และสลิปเดิมใช้ต่อได้
  * ล็อกแถวการจองและโต๊ะทั้งสอง (FOR UPDATE) แล้วเช็กโต๊ะปลายทางด้วยกติกาเดียวกับ lib/bookTable.ts
  * ปรับ seatsReserved/isFullTableBooking ของโต๊ะเดิมและโต๊ะใหม่ใน transaction เดียว
  */
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
-  const { admin, response } = requireAdmin(req, ["SUPER_ADMIN", "FINANCE_STAFF", "RESERVATION_STAFF"]);
+  const { admin, response } = requireAdmin(req, ["SUPER_ADMIN"]);
   if (response) return response;
 
   const body = await req.json().catch(() => null);
