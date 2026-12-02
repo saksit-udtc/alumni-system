@@ -295,7 +295,7 @@ export default function AdminLandingPage() {
   // แทนกำหนดการด้วยกำหนดการตามเอกสารงาน และปรับเวลาลงทะเบียน/เวลางานเป็น 17.00 น.
   function applyScheduleDoc() {
     if (!content) return;
-    if (!window.confirm("แทนกำหนดการด้วยกำหนดการตามเอกสารงาน (ช่วงเช้าทอดผ้าป่า + ช่วงค่ำคืนสู่เหย้า)\nและปรับเวลาลงทะเบียน/เวลางานเป็น 17.00 น. (หัวหน้า, ตัวนับถอยหลัง, FAQ)?\nยังไม่บันทึกจนกว่าจะกด \"บันทึกทั้งหมด\"")) return;
+    if (!window.confirm("แทนกำหนดการด้วยกำหนดการตามเอกสารงาน (ช่วงเช้า + ช่วงค่ำคืนสู่เหย้า)\nและปรับเวลาลงทะเบียน/เวลางานเป็น 17.00 น. (หัวหน้า, ตัวนับถอยหลัง, FAQ)?\nยังไม่บันทึกจนกว่าจะกด \"บันทึกทั้งหมด\"")) return;
     const d = DEFAULT_LANDING_CONTENT;
     const fix = (t: string) => t.replace(/18[.:]00\s*[-–]\s*24[.:]00/g, "17.00-24.00");
     setContent({
@@ -635,7 +635,7 @@ export default function AdminLandingPage() {
                 onClick={applyScheduleDoc}
                 className="text-sm px-3 py-1.5 rounded-lg border border-primary-600 text-primary-700 hover:bg-primary-50"
               >
-                ใช้กำหนดการตามเอกสารงาน (ทอดผ้าป่า + คืนสู่เหย้า)
+                ใช้กำหนดการตามเอกสารงาน (ช่วงเช้า + คืนสู่เหย้า)
               </button>
               {saveBar("timeline")}
             </>
