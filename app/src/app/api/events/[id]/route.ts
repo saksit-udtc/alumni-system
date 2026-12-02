@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { publicFloorPlanUrl } from "@/lib/minio";
-import { getEventLayoutImageKey } from "@/lib/settings";
+import { getEventLayoutImageKey, getEventBookingDeadline } from "@/lib/settings";
 import { sweepExpiredThrottled } from "@/lib/releaseExpired";
 
 // Public: event detail + tables + basic stats. No phone/email exposed.
@@ -56,6 +56,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
       floorPlanUrl: event.floorPlanUrl,
       floorPlanPublicUrl: event.floorPlanUrl ? publicFloorPlanUrl(event.floorPlanUrl) : null,
       layoutImageUrl: layoutKey ? publicFloorPlanUrl(layoutKey) : null,
+      bookingDeadline: await getEventBookingDeadline(event.id),
     },
     tables: publicTables,
     stats: {

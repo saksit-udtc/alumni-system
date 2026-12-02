@@ -12,6 +12,10 @@ export default function EditEventPage() {
   const [layoutUrl, setLayoutUrl] = useState<string | null>(null);
   const [layoutBusy, setLayoutBusy] = useState(false);
   const [layoutMsg, setLayoutMsg] = useState("");
+  const [deadlineParts, setDeadlineParts] = useState<DateParts | null>(null);
+  const [deadlineOn, setDeadlineOn] = useState(false);
+  const [deadlineBusy, setDeadlineBusy] = useState(false);
+  const [deadlineMsg, setDeadlineMsg] = useState("");
 
   useEffect(() => {
     fetch(`/api/admin/events/${id}`)
@@ -28,6 +32,10 @@ export default function EditEventPage() {
         });
         setDateParts(splitDate(ev.eventDate));
         setLayoutUrl(ev.layoutImageUrl || null);
+        setDeadlineOn(!!ev.bookingDeadline);
+        setDeadlineParts(
+          ev.bookingDeadline ? splitDate(ev.bookingDeadline) : { day: 20, month: 12, yearBE: 2569, hour: 23, minute: 59 }
+        );
       });
   }, [id]);
 
@@ -62,6 +70,29 @@ export default function EditEventPage() {
     setLayoutUrl(null);
     setLayoutMsg("ลบแล้ว");
     setLayoutBusy(false);
+  }
+
+  async function saveDeadline(enable: boolean) {
+    setDeadlineBusy(true);
+    setDeadlineMsg("");
+    try {
+      const deadline = enable && deadlineParts
+        ? combineDate(deadlineParts.day, deadlineParts.month, deadlineParts.yearBE, deadlineParts.hour, deadlineParts.minute)
+        : null;
+      const res = await fetch(`/api/admin/events/${id}/booking-deadline`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ deadline }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || "บันทึกไม่สำเร็จ");
+      setDeadlineOn(enable);
+      setDeadlineMsg(enable ? "บันทึกแล้ว" : "ปิดตัวนับแล้ว");
+    } catch (err: any) {
+      setDeadlineMsg(err.message || "บันทึกไม่สำเร็จ");
+    } finally {
+      setDeadlineBusy(false);
+    }
   }
 
   async function save(e: React.FormEvent) {
@@ -100,6 +131,32 @@ export default function EditEventPage() {
         </select>
         <button className="bg-maroon-700 hover:bg-maroon-800 transition-colors text-white rounded-lg py-2.5 font-medium">บันทึก</button>
       </form>
+
+      <section className="bg-white rounded-xl border border-cream-200 shadow-md p-5 mt-5">
+        <h2 className="font-display font-semibold text-stone-800">ตัวนับเวลาถอยหลังการจองโต๊ะ</h2>
+        <p className="text-xs text-stone-500 mt-0.5 mb-3">
+          แสดงบนหน้าจองโต๊ะ นับถอยหลังถึงวันเวลาที่ตั้งไว้ (แสดงผลอย่างเดียว ไม่ได้ปิดการจองอัตโนมัติ) — บันทึกแล้วมีผลทันที ไม่ต้องกดบันทึกด้านบน
+        </p>
+        {deadlineParts && (
+          <DateTimeFields
+            label="วันเวลาสิ้นสุดการจอง (ปี พ.ศ.)"
+            value={deadlineParts}
+            onChange={(part) => setDeadlineParts((prev) => (prev ? { ...prev, ...part } : prev))}
+          />
+        )}
+        <div className="flex flex-wrap items-center gap-3 mt-3">
+          <button type="button" onClick={() => saveDeadline(true)} disabled={deadlineBusy} className="bg-maroon-700 hover:bg-maroon-800 text-white text-sm rounded-lg px-4 py-2 disabled:opacity-50">
+            บันทึกวันเวลา
+          </button>
+          {deadlineOn && (
+            <button type="button" onClick={() => saveDeadline(false)} disabled={deadlineBusy} className="text-sm text-red-600 hover:underline">
+              ปิดตัวนับ (ไม่แสดง)
+            </button>
+          )}
+          {!deadlineOn && <span className="text-sm text-stone-500">ขณะนี้ปิดตัวนับอยู่</span>}
+          {deadlineMsg && !deadlineBusy && <span className="text-sm text-stone-600">{deadlineMsg}</span>}
+        </div>
+      </section>
 
       <section className="bg-white rounded-xl border border-cream-200 shadow-md p-5 mt-5">
         <h2 className="font-display font-semibold text-stone-800">ภาพแผนผังการจัดงาน</h2>

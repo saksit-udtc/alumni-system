@@ -7,6 +7,7 @@ import LayoutImageWithZones from "./layout-image-zones";
 import type { TableRow } from "./table-graphic";
 import SiteNav from "@/app/components/site-nav";
 import PageTitle from "@/app/components/page-title";
+import BookingCountdown from "./booking-countdown";
 
 // Always poll fresh event + table data — the floor plan image, table
 // positions, and booking counts can change any time (an admin edit, or
@@ -91,6 +92,8 @@ export default function EventDetailPage() {
       />
 
       <main className="max-w-4xl mx-auto p-4 space-y-3">
+
+      <BookingCountdown deadline={event.bookingDeadline} />
 
       <div className="flex items-stretch gap-3">
       {event.layoutImageUrl && (

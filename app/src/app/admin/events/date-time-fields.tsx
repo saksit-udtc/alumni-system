@@ -55,16 +55,18 @@ const MINUTES = Array.from({ length: 60 }, (_, i) => i);
 export function DateTimeFields({
   value,
   onChange,
+  label = "วันเวลาจัดงาน (ปี พ.ศ.)",
 }: {
   value: DateParts;
   onChange: (part: Partial<DateParts>) => void;
+  label?: string;
 }) {
   const currentBE = new Date().getFullYear() + 543;
   const years = Array.from({ length: 8 }, (_, i) => currentBE - 2 + i);
 
   return (
     <div>
-      <span className="text-sm text-stone-600">วันเวลาจัดงาน (ปี พ.ศ.)</span>
+      <span className="text-sm text-stone-600">{label}</span>
       <div className="flex flex-wrap items-center gap-2 mt-1">
         <select value={value.day} onChange={(e) => onChange({ day: Number(e.target.value) })} className="border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-500 transition-shadow px-2 py-2">
           {DAYS.map((d) => (

@@ -342,3 +342,33 @@ export async function setSenderAddress(addr: SenderAddress): Promise<SenderAddre
   });
   return clean;
 }
+
+// ---- วันสิ้นสุดการจองโต๊ะ (ตัวนับเวลาถอยหลังบนหน้าจองโต๊ะ) ----
+// ต่อ 1 งาน เก็บเป็น ISO datetime ใน AppSetting — แก้ได้ที่ /admin/events/[id]/edit
+// ไม่มีแถว = ใช้ค่าเริ่มต้นด้านล่าง; แถวที่ค่าว่าง = แอดมินปิดตัวนับ (ไม่แสดง)
+// แสดงผลอย่างเดียว ไม่ได้ปิดการจองจริง
+export const DEFAULT_BOOKING_DEADLINE_ISO = "2026-12-20T23:59:59+07:00"; // 20 ธ.ค. 2569
+const bookingDeadlineKey = (eventId: string) => `eventBookingDeadline:${eventId}`;
+
+/** Never throws — อ่านไม่ได้ถือว่าไม่แสดงตัวนับ. คืน ISO string หรือ null */
+export async function getEventBookingDeadline(eventId: string): Promise<string | null> {
+  try {
+    const row = await prisma.appSetting.findUnique({ where: { key: bookingDeadlineKey(eventId) } });
+    if (!row) return new Date(DEFAULT_BOOKING_DEADLINE_ISO).toISOString();
+    if (!row.value) return null;
+    const d = new Date(row.value);
+    return Number.isNaN(d.getTime()) ? null : d.toISOString();
+  } catch {
+    return null;
+  }
+}
+
+/** iso = วันเวลาสิ้นสุด; null = ปิดตัวนับ */
+export async function setEventBookingDeadline(eventId: string, iso: string | null): Promise<void> {
+  const value = iso ?? "";
+  await prisma.appSetting.upsert({
+    where: { key: bookingDeadlineKey(eventId) },
+    update: { value },
+    create: { key: bookingDeadlineKey(eventId), value },
+  });
+}
