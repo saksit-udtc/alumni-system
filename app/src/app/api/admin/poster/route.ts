@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { requireAdmin, jsonError } from "@/lib/apiHelpers";
-import { getPosterSetting, setPosterImageKey, setPosterEnabled } from "@/lib/settings";
+import { getPosterSetting, setPosterImageKey, setPosterEnabled, setHomeScheduleEnabled } from "@/lib/settings";
 import { getPosterInfo } from "@/lib/poster";
 import { uploadObject, deleteObject, LANDING_ASSETS_BUCKET } from "@/lib/minio";
 import { logAdminAction } from "@/lib/auditLog";
@@ -55,6 +55,16 @@ export async function PATCH(req: NextRequest) {
   if (!admin) return response;
 
   const body = await req.json().catch(() => null);
+  // เปิด/ซ่อนกำหนดการวันงานใต้โปสเตอร์บนหน้าแรก
+  if (body && typeof body.scheduleEnabled === "boolean") {
+    await setHomeScheduleEnabled(body.scheduleEnabled);
+    await logAdminAction({
+      adminId: admin.adminId,
+      action: "HOME_SCHEDULE_TOGGLE",
+      detail: body.scheduleEnabled ? "แสดงกำหนดการวันงานบนหน้าแรก" : "ซ่อนกำหนดการวันงานจากหน้าแรก",
+    });
+    return NextResponse.json(await getPosterInfo());
+  }
   if (!body || typeof body.enabled !== "boolean") return jsonError("invalid body");
 
   await setPosterEnabled(body.enabled);

@@ -5,6 +5,6 @@ import { getPosterInfo } from "@/lib/poster";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const { enabled, imageUrl } = await getPosterInfo();
-  return NextResponse.json({ enabled, imageUrl });
+  const { enabled, imageUrl, scheduleEnabled } = await getPosterInfo();
+  return NextResponse.json({ enabled, imageUrl, scheduleEnabled });
 }

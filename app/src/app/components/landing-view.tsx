@@ -141,6 +141,8 @@ export default function LandingView({ variant }: { variant: "home" | "full" }) {
   const [slide, setSlide] = useState(0);
   // โปสเตอร์งาน (จัดการที่ /admin/poster) — ค่าเริ่มต้น = ภาพที่มากับแอป
   const [poster, setPoster] = useState({ enabled: true, imageUrl: "/poster.jpg" });
+  // กำหนดการวันงานใต้โปสเตอร์ในหน้าแรก (สวิตช์ที่ /admin/poster; เนื้อหาชุดเดียวกับ /homecoming-89)
+  const [homeSchedule, setHomeSchedule] = useState<LandingContent | null>(null);
   // ข้อความแจ้งเตือนลอย (เช่น "ยังไม่มีงานที่เปิดให้จอง") — หายเองใน 4 วินาที
   const [toast, setToast] = useState("");
   useEffect(() => {
@@ -173,6 +175,12 @@ export default function LandingView({ variant }: { variant: "home" | "full" }) {
       .then((r) => r.json())
       .then((data) => {
         if (data && typeof data.imageUrl === "string") setPoster({ enabled: data.enabled !== false, imageUrl: data.imageUrl });
+        if (data && data.scheduleEnabled !== false) {
+          fetch("/api/landing")
+            .then((r) => r.json())
+            .then((d) => setHomeSchedule(d.content || null))
+            .catch(() => {});
+        }
       })
       .catch(() => {});
   }, []);
@@ -252,6 +260,24 @@ export default function LandingView({ variant }: { variant: "home" | "full" }) {
     const v = content?.visibleSections?.[k];
     return k === "honorGuests" || k === "sponsors" ? v === true : v !== false;
   };
+
+  const renderTimeline = (c: LandingContent) => (
+          <div className="timeline">
+            <div className="tl-line" />
+            {c.timeline.map((item, i) => item.time.trim() === "" ? (
+              <div className="tl-group" key={i}>
+                <h3>{item.title}</h3>
+                {item.description && <p style={{ whiteSpace: "pre-line" }}>{item.description}</p>}
+              </div>
+            ) : (
+              <div className="tl-item" key={i}>
+                <div className="tl-dot" />
+                <div className="tl-time">{item.time}</div>
+                <div className="tl-body"><h4>{item.title}</h4><p style={{ whiteSpace: "pre-line" }}>{item.description}</p></div>
+              </div>
+            ))}
+          </div>
+  );
 
   const categories = ["ทั้งหมด", ...Array.from(new Set(gallery.map((g) => g.category)))];
   const filteredGallery = activeCategory === "ทั้งหมด" ? gallery : gallery.filter((g) => g.category === activeCategory);
@@ -373,6 +399,19 @@ export default function LandingView({ variant }: { variant: "home" | "full" }) {
             <img src={poster.imageUrl} alt="โปสเตอร์ประเพณีคืนสู่เหย้า 89 ปี เทคนิคอุดร" loading="lazy" />
           </button>
           <p className="poster-hint">แตะที่รูปเพื่อขยายดูเต็มจอ</p>
+          </div>
+        </section>
+      )}
+
+      {homeSchedule && homeSchedule.timeline.length > 0 && (
+        <section id="home-schedule" aria-label="กำหนดการวันงาน" style={{ background: "var(--bg-alt)" }}>
+          <div className="wrap">
+            <div className="section-head">
+              <div className="kicker">กำหนดการ</div>
+              <h2>กำหนดการวันงาน</h2>
+              <p>{homeSchedule.eventDateLabel} · กำหนดการอาจปรับเปลี่ยนเล็กน้อยหน้างาน</p>
+            </div>
+            {renderTimeline(homeSchedule)}
           </div>
         </section>
       )}
@@ -585,21 +624,7 @@ export default function LandingView({ variant }: { variant: "home" | "full" }) {
             <h2>กำหนดการวันงาน</h2>
             <p>{content.eventDateLabel} · กำหนดการอาจปรับเปลี่ยนเล็กน้อยหน้างาน</p>
           </div>
-          <div className="timeline">
-            <div className="tl-line" />
-            {content.timeline.map((item, i) => item.time.trim() === "" ? (
-              <div className="tl-group" key={i}>
-                <h3>{item.title}</h3>
-                {item.description && <p style={{ whiteSpace: "pre-line" }}>{item.description}</p>}
-              </div>
-            ) : (
-              <div className="tl-item" key={i}>
-                <div className="tl-dot" />
-                <div className="tl-time">{item.time}</div>
-                <div className="tl-body"><h4>{item.title}</h4><p style={{ whiteSpace: "pre-line" }}>{item.description}</p></div>
-              </div>
-            ))}
-          </div>
+          {renderTimeline(content)}
           {content.concertPosterUrl && (
             <div className="concert-poster">
               <h3>คอนเสิร์ตตวาไรตี้เต็มวง ต่ายสุมาลี</h3>

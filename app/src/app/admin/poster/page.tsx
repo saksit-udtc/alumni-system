@@ -6,6 +6,7 @@ interface PosterInfo {
   enabled: boolean;
   imageUrl: string;
   isDefault: boolean;
+  scheduleEnabled: boolean;
 }
 
 // จัดการโปสเตอร์งานที่แสดงบนหน้าแรก (ต่อจากการ์ดเมนู ก่อนส่วนนับถอยหลัง)
@@ -87,6 +88,14 @@ export default function AdminPosterPage() {
     );
   }
 
+  function toggleSchedule() {
+    if (!info) return;
+    call(
+      { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scheduleEnabled: !info.scheduleEnabled }) },
+      info.scheduleEnabled ? "ซ่อนกำหนดการวันงานจากหน้าแรกแล้ว" : "แสดงกำหนดการวันงานบนหน้าแรกแล้ว",
+    );
+  }
+
   function reset() {
     if (!confirm("ยืนยันกลับไปใช้โปสเตอร์เริ่มต้น? (ไฟล์ที่อัปโหลดไว้จะถูกลบ)")) return;
     call({ method: "DELETE" }, "กลับไปใช้โปสเตอร์เริ่มต้นแล้ว");
@@ -100,6 +109,23 @@ export default function AdminPosterPage() {
           โปสเตอร์ที่แสดงบนหน้าแรก ต่อจากการ์ดเมนู 4 ใบ (กว้างเท่าสไลด์) แตะเพื่อขยายดูเต็มจอได้ และมีปุ่มดาวน์โหลดสำหรับแชร์ใน LINE
           ภาพนี้ใช้เป็นรูปตัวอย่างตอนแชร์ลิงก์เว็บด้วย
         </p>
+      </div>
+
+      <div className="bg-white rounded-xl border border-cream-200 shadow-md p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <h2 className="font-semibold text-stone-800">กำหนดการวันงาน (ใต้โปสเตอร์ในหน้าแรก)</h2>
+            {info && (
+              <span className={`text-xs rounded-full px-2 py-0.5 border ${info.scheduleEnabled ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-stone-100 text-stone-500 border-stone-200"}`}>
+                {info.scheduleEnabled ? "แสดงบนหน้าแรก" : "ซ่อนอยู่"}
+              </span>
+            )}
+          </div>
+          <p className="text-sm text-stone-500 mt-1">เนื้อหากำหนดการแก้ที่ หน้าแรก/Landing → กำหนดการ (ใช้ชุดเดียวกับหน้า /homecoming-89) · สวิตช์นี้มีผลทันที</p>
+        </div>
+        <button type="button" onClick={toggleSchedule} disabled={busy || !info} className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm hover:bg-stone-50 disabled:opacity-50">
+          {info?.scheduleEnabled ? "ซ่อนกำหนดการจากหน้าแรก" : "แสดงกำหนดการบนหน้าแรก"}
+        </button>
       </div>
 
       <div className="grid gap-4 md:grid-cols-[minmax(0,320px)_1fr] items-start">

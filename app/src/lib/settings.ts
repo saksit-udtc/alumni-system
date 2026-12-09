@@ -168,6 +168,29 @@ export async function setPosterEnabled(enabled: boolean): Promise<void> {
   });
 }
 
+// ---- กำหนดการวันงานบนหน้าแรก (ใต้โปสเตอร์ "รายละเอียดงาน") ----
+// เนื้อหากำหนดการใช้ชุดเดียวกับหน้า /homecoming-89 (แก้ที่ /admin/landing); สวิตช์นี้ควบคุมเฉพาะหน้าแรก
+// ไม่มีแถว = แสดง; ค่า "false" = ซ่อน
+const HOME_SCHEDULE_KEY = "homeScheduleEnabled";
+
+/** Never throws — อ่านไม่ได้ให้ถือว่าแสดง */
+export async function getHomeScheduleEnabled(): Promise<boolean> {
+  try {
+    const row = await prisma.appSetting.findUnique({ where: { key: HOME_SCHEDULE_KEY } });
+    return row?.value !== "false";
+  } catch {
+    return true;
+  }
+}
+
+export async function setHomeScheduleEnabled(enabled: boolean): Promise<void> {
+  await prisma.appSetting.upsert({
+    where: { key: HOME_SCHEDULE_KEY },
+    update: { value: String(enabled) },
+    create: { key: HOME_SCHEDULE_KEY, value: String(enabled) },
+  });
+}
+
 // ---- ภาพแผนผังการจัดงาน (แสดงเป็นภาพย่อบนหน้าจองโต๊ะ คลิกขยายเต็มจอ) ----
 // เก็บเป็น key ใน FLOOR_PLANS_BUCKET ต่อ 1 งาน; ไม่มีแถว = ไม่แสดงการ์ด
 // (แยกจาก Event.floorPlanUrl ที่เป็นภาพพื้นหลังสำหรับวางตำแหน่งโต๊ะ)
