@@ -261,38 +261,6 @@ export default function LandingView({ variant }: { variant: "home" | "full" }) {
     return k === "honorGuests" || k === "sponsors" ? v === true : v !== false;
   };
 
-  const renderTimeline = (c: LandingContent) => (
-          <div className="timeline">
-            <div className="tl-line" />
-            {c.timeline.map((item, i) => item.time.trim() === "" ? (
-              <div className="tl-group" key={i}>
-                <h3>{item.title}</h3>
-                {item.description && <p style={{ whiteSpace: "pre-line" }}>{item.description}</p>}
-              </div>
-            ) : (
-              <div className="tl-item" key={i}>
-                <div className="tl-dot" />
-                <div className="tl-time">{item.time}</div>
-                <div className="tl-body"><h4>{item.title}</h4><p style={{ whiteSpace: "pre-line" }}>{item.description}</p></div>
-              </div>
-            ))}
-          </div>
-  );
-
-  const renderConcert = (c: LandingContent) => (
-    <>
-          {c.concertPosterUrl && (
-            <div className="concert-poster">
-              <h3>คอนเสิร์ตตวาไรตี้เต็มวง ต่ายสุมาลี</h3>
-              <button type="button" className="concert-frame" onClick={() => setLightboxImage(c.concertPosterUrl!)} aria-label="ขยายโปสเตอร์คอนเสิร์ต">
-                <img src={c.concertPosterUrl} alt="โปสเตอร์คอนเสิร์ตต่ายสุมาลี งานคืนสู่เหย้า 89 ปี เทคนิคอุดร วันที่ 27 ธันวาคม 2569 เวลา 19.00-24.00 น." loading="lazy" />
-              </button>
-              <p>แตะที่รูปเพื่อขยายดูเต็มจอ</p>
-            </div>
-          )}
-    </>
-  );
-
   const categories = ["ทั้งหมด", ...Array.from(new Set(gallery.map((g) => g.category)))];
   const filteredGallery = activeCategory === "ทั้งหมด" ? gallery : gallery.filter((g) => g.category === activeCategory);
 
@@ -425,8 +393,30 @@ export default function LandingView({ variant }: { variant: "home" | "full" }) {
               <h2>กำหนดการวันงาน</h2>
               <p>{homeSchedule.eventDateLabel} · กำหนดการอาจปรับเปลี่ยนเล็กน้อยหน้างาน</p>
             </div>
-            {renderTimeline(homeSchedule)}
-            {renderConcert(homeSchedule)}
+            <div className="timeline">
+              <div className="tl-line" />
+              {homeSchedule.timeline.map((item, i) => item.time.trim() === "" ? (
+                <div className="tl-group" key={i}>
+                  <h3>{item.title}</h3>
+                  {item.description && <p style={{ whiteSpace: "pre-line" }}>{item.description}</p>}
+                </div>
+              ) : (
+                <div className="tl-item" key={i}>
+                  <div className="tl-dot" />
+                  <div className="tl-time">{item.time}</div>
+                  <div className="tl-body"><h4>{item.title}</h4><p style={{ whiteSpace: "pre-line" }}>{item.description}</p></div>
+                </div>
+              ))}
+            </div>
+            {homeSchedule.concertPosterUrl && (
+              <div className="concert-poster">
+                <h3>คอนเสิร์ตตวาไรตี้เต็มวง ต่ายสุมาลี</h3>
+                <button type="button" className="concert-frame" onClick={() => setLightboxImage(homeSchedule.concertPosterUrl!)} aria-label="ขยายโปสเตอร์คอนเสิร์ต">
+                  <img src={homeSchedule.concertPosterUrl} alt="โปสเตอร์คอนเสิร์ตต่ายสุมาลี งานคืนสู่เหย้า 89 ปี เทคนิคอุดร วันที่ 27 ธันวาคม 2569 เวลา 19.00-24.00 น." loading="lazy" />
+                </button>
+                <p>แตะที่รูปเพื่อขยายดูเต็มจอ</p>
+              </div>
+            )}
           </div>
         </section>
       )}
@@ -639,8 +629,30 @@ export default function LandingView({ variant }: { variant: "home" | "full" }) {
             <h2>กำหนดการวันงาน</h2>
             <p>{content.eventDateLabel} · กำหนดการอาจปรับเปลี่ยนเล็กน้อยหน้างาน</p>
           </div>
-          {renderTimeline(content)}
-          {renderConcert(content)}
+          <div className="timeline">
+            <div className="tl-line" />
+            {content.timeline.map((item, i) => item.time.trim() === "" ? (
+              <div className="tl-group" key={i}>
+                <h3>{item.title}</h3>
+                {item.description && <p style={{ whiteSpace: "pre-line" }}>{item.description}</p>}
+              </div>
+            ) : (
+              <div className="tl-item" key={i}>
+                <div className="tl-dot" />
+                <div className="tl-time">{item.time}</div>
+                <div className="tl-body"><h4>{item.title}</h4><p style={{ whiteSpace: "pre-line" }}>{item.description}</p></div>
+              </div>
+            ))}
+          </div>
+          {content.concertPosterUrl && (
+            <div className="concert-poster">
+              <h3>คอนเสิร์ตตวาไรตี้เต็มวง ต่ายสุมาลี</h3>
+              <button type="button" className="concert-frame" onClick={() => setLightboxImage(content.concertPosterUrl!)} aria-label="ขยายโปสเตอร์คอนเสิร์ต">
+                <img src={content.concertPosterUrl} alt="โปสเตอร์คอนเสิร์ตต่ายสุมาลี งานคืนสู่เหย้า 89 ปี เทคนิคอุดร วันที่ 27 ธันวาคม 2569 เวลา 19.00-24.00 น." loading="lazy" />
+              </button>
+              <p>แตะที่รูปเพื่อขยายดูเต็มจอ</p>
+            </div>
+          )}
         </div>
       </section>
       )}
