@@ -132,6 +132,7 @@ export default function AdminReservationsPage() {
                 <td className="p-3">
                   <div className="font-medium text-stone-800">{r.bookerName}</div>
                   <div className="text-xs text-stone-400">{r.bookerPhone}</div>
+                    {r.bookerEmail && <div className="text-xs text-stone-400 break-all">{r.bookerEmail}</div>}
                 </td>
                 <td className="p-3 text-stone-700">{STATUS_LABEL[r.paymentStatus] || r.paymentStatus}</td>
                 <td className="p-3">

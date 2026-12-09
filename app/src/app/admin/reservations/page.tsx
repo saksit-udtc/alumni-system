@@ -229,6 +229,7 @@ export default function AdminAllReservationsPage() {
                   <td className="px-4 py-3.5">
                     <div className="font-medium text-stone-800">{r.bookerName}</div>
                     <div className="text-xs text-stone-400">{r.bookerPhone}</div>
+                    {r.bookerEmail && <div className="text-xs text-stone-400 break-all">{r.bookerEmail}</div>}
                   </td>
                   <td className="px-4 py-3.5">
                     <StatusBadge status={r.paymentStatus} />
