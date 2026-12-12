@@ -614,7 +614,7 @@ export default function LandingView({ variant }: { variant: "home" | "full" }) {
             ) : (
               <>
                 <Link href="/merch" className="btn-primary">สั่งซื้อของที่ระลึก</Link>
-                <Link href="/merch/status" className="howto-link">เช็คสถานะการสั่งซื้อ →</Link>
+                <Link href="/status" className="howto-link">เช็คสถานะการสั่งซื้อ →</Link>
               </>
             )}
           </div>

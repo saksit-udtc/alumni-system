@@ -5,9 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const STATIC_NAV_LINKS = [
-  { href: "/status", label: "เช็คสถานะการจองโต๊ะ" },
+  { href: "/status", label: "เช็คสถานะ จอง/สั่งซื้อ" },
   { href: "/merch", label: "สั่งซื้อของที่ระลึก" },
-  { href: "/merch/status", label: "เช็คสถานะการสั่งซื้อ" },
 ];
 
 function MenuIcon({ open }: { open: boolean }) {
